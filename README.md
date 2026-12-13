@@ -108,6 +108,15 @@ pytest -q        # 11 tests: data shape/ranges, holiday peak, seeded
                  # reproducibility, training metrics sanity, all endpoints
 ```
 
+## How the models work
+
+Each service is a scikit-learn pipeline: one-hot encoding for
+categorical features (route, fare class, channel), passthrough for
+numeric features, and a HistGradientBoosting estimator. Demand and
+pricing are regressors evaluated on a time-based split; no-show is a
+classifier evaluated on a stratified split. Feature lists live in
+`train.py` (`DEMAND_FEATURES`, `PRICE_FEATURES`, `NOSHOW_FEATURES`).
+
 ## Roadmap
 
 - **Real data integration:** replace the generator with ERP/reservation
