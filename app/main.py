@@ -7,9 +7,11 @@ on startup (run `python train.py` to pre-train).
 """
 from __future__ import annotations
 
+import json
 import logging
 import time
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, Request
@@ -112,3 +114,9 @@ def list_routes():
     return [RouteInfo(route=r, base_fare_bdt=fare, seats=seats,
                       flights_per_day=flights, international=is_international(r))
             for r, (_, fare, seats, flights) in ROUTES.items()]
+
+@app.get("/metrics")
+def metrics():
+    """Held-out evaluation metrics written by train.py."""
+    path = Path(__file__).resolve().parent.parent / "metrics.json"
+    return json.loads(path.read_text()) if path.exists() else {}
