@@ -38,7 +38,7 @@ logger = logging.getLogger("airline_api")
 app = FastAPI(title="Airline Ticket Intelligence",
               description="Demand forecasting, dynamic pricing and no-show "
                           "prediction for airline ticketing (synthetic-data demo).",
-              version="1.0.0")
+              version="1.1.0")
 
 
 
