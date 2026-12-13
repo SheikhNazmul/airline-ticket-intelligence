@@ -50,7 +50,8 @@ async def log_requests(request: Request, call_next):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "models_loaded": sorted(load_models())}
+    return {"status": "ok", "version": app.version,
+            "models_loaded": sorted(load_models())}
 
 
 @app.post("/predict/demand", response_model=DemandResponse)
