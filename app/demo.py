@@ -161,7 +161,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
 </div>
 
 <footer><div class="footer-inner">
-  Built by Sheikh Nazmul Islam ·
+  Metrics from held-out test split (see /metrics).<br>Built by Sheikh Nazmul Islam ·
   <a href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a> ·
   <a href="/docs">API docs</a>
 </div></footer>
