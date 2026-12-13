@@ -7,12 +7,14 @@ on startup (run `python train.py` to pre-train).
 """
 from __future__ import annotations
 
+import logging
+import time
 from datetime import date
 from pathlib import Path
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 
 from app.demo import DEMO_HTML
@@ -23,6 +25,10 @@ from src.data_gen import ROUTES, _holiday_multiplier
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
 INTERNATIONAL = {"DAC-CCU", "DAC-KTM", "DAC-BKK", "DAC-KUL"}
+
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s %(levelname)s %(name)s %(message)s")
+logger = logging.getLogger("airline_api")
 
 app = FastAPI(title="Airline Ticket Intelligence",
               description="Demand forecasting, dynamic pricing and no-show "
@@ -49,6 +55,15 @@ def _date_features(d: date) -> dict:
     return {"day_of_week": d.weekday(), "month": d.month,
             "is_weekend": int(d.weekday() >= 4),
             "is_holiday": int(mult > 1.0), "holiday_mult": mult}
+
+
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    logger.info("%s %s -> %s (%.0f ms)", request.method, request.url.path,
+                response.status_code, (time.perf_counter() - start) * 1000)
+    return response
 
 
 @app.get("/health")
