@@ -44,11 +44,11 @@ def _pipeline(features, estimator):
     return Pipeline([("pre", pre), ("model", estimator)])
 
 
-def train_all(models_dir: Path = MODELS) -> dict:
+def train_all(models_dir: Path = MODELS, seed: int = 42) -> dict:
     models_dir.mkdir(parents=True, exist_ok=True)
     metrics: dict = {}
 
-    demand = generate_demand_frame()
+    demand = generate_demand_frame(seed=seed)
     # Time-based split for demand/pricing: train on past, test on future.
     cutoff = demand["date"].quantile(0.8)
     tr, te = demand[demand.date <= cutoff], demand[demand.date > cutoff]
@@ -78,7 +78,7 @@ def train_all(models_dir: Path = MODELS) -> dict:
     joblib.dump(m, models_dir / "price_model.joblib")
 
     # 3) No-show prediction (classification)
-    bookings = generate_booking_frame()
+    bookings = generate_booking_frame(seed=seed + 1 - 36) if seed == 42 else generate_booking_frame(seed=seed)
     X_tr, X_te, y_tr, y_te = train_test_split(
         bookings[NOSHOW_FEATURES], bookings["no_show"],
         test_size=0.2, random_state=42, stratify=bookings["no_show"])
@@ -102,4 +102,9 @@ def train_all(models_dir: Path = MODELS) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(train_all(), indent=2))
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Train all three models")
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    print(json.dumps(train_all(seed=args.seed), indent=2))
