@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 from app.demo import DEMO_HTML
@@ -32,11 +33,16 @@ logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger("airline_api")
 
+
 app = FastAPI(title="Airline Ticket Intelligence",
               description="Demand forecasting, dynamic pricing and no-show "
                           "prediction for airline ticketing (synthetic-data demo).",
               version="1.0.0")
 
+
+
+app.add_middleware(CORSMiddleware, allow_origins=["*"],
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
 @app.middleware("http")
