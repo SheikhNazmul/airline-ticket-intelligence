@@ -1,0 +1,25 @@
+{
+  "demand": {
+    "mae_passengers": 6.79,
+    "rmse_passengers": 9.4,
+    "mean_booked_test": 107.7,
+    "test_rows": 5037
+  },
+  "pricing": {
+    "mae_bdt": 855.0,
+    "rmse_bdt": 1289.0,
+    "mean_fare_test_bdt": 10140.0,
+    "test_rows": 5037
+  },
+  "no_show": {
+    "roc_auc": 0.693,
+    "accuracy": 0.867,
+    "base_rate_test": 0.133,
+    "test_rows": 12000
+  },
+  "data": {
+    "demand_rows": 25208,
+    "booking_rows": 60000,
+    "note": "Synthetic/model data (seeded); real airline data is not public."
+  }
+}
