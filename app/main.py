@@ -131,68 +131,119 @@ DEMO_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Airline Ticket Intelligence</title>
 <style>
-:root{--navy:#0B3C5D;--teal:#1D8A99;--bg:#eef4f7;--card:#fff;--muted:#5b7183;--line:#d8e4ea}
+:root{--bg:#09090B;--panel:#18181B;--input:#1C1C1F;--border:#27272A;
+  --text:#FAFAFA;--secondary:#A1A1AA;--muted:#71717A}
 *{box-sizing:border-box}
-body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:var(--bg);color:#16303f}
-header{background:linear-gradient(135deg,var(--navy),var(--teal));color:#fff;padding:44px 20px 34px;text-align:center}
-header h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px)}
-header p{margin:0 auto;max-width:640px;opacity:.92}
-.badge{display:inline-block;margin-top:16px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);
-  padding:5px 14px;border-radius:999px;font-size:13px}
-.metrics{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:980px;margin:-22px auto 0;padding:0 16px}
-.metric{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 22px;text-align:center;
-  box-shadow:0 6px 18px rgba(11,60,93,.10);min-width:180px;flex:1}
-.metric b{display:block;font-size:24px;color:var(--navy)}
-.metric span{font-size:13px;color:var(--muted)}
-main{max-width:980px;margin:26px auto;padding:0 16px 10px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.tabs button{flex:1;min-width:170px;padding:13px 10px;border:1px solid var(--line);background:var(--card);
-  border-radius:12px;font-size:15px;font-weight:600;color:var(--navy);cursor:pointer}
-.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
-.card{display:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;
-  box-shadow:0 6px 18px rgba(11,60,93,.08)}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);
+  border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;
+  display:flex;align-items:center;gap:32px}
+.logo{font-weight:600;font-size:15px;white-space:nowrap}
+.topnav{display:flex;gap:24px;margin-left:auto}
+.topnav a{color:var(--secondary);font-size:14px;cursor:pointer}
+.topnav a:hover{color:var(--text)}
+.btn-github{background:var(--text);color:#000;font-size:14px;font-weight:500;
+  padding:7px 16px;border-radius:6px;white-space:nowrap}
+.btn-github:hover{background:#E4E4E7}
+.container{max-width:1100px;margin:0 auto;padding:0 24px}
+.hero{padding:72px 0 48px}
+.eyebrow{color:var(--muted);font-size:13px;letter-spacing:.04em;
+  text-transform:uppercase;margin:0 0 16px}
+.hero h1{font-size:44px;font-weight:700;letter-spacing:-.02em;
+  line-height:1.1;margin:0 0 16px}
+.hero p{color:var(--secondary);max-width:620px;margin:0 0 12px}
+.hero .honesty{color:var(--muted);font-size:13px;margin:0}
+.metrics{display:flex;flex-wrap:wrap;border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border)}
+.metric{flex:1;min-width:180px;padding:24px 24px 24px 0}
+.metric+.metric{border-left:1px solid var(--border);padding-left:24px}
+.metric .num{color:var(--muted);font-size:12px;margin-bottom:8px}
+.metric b{display:block;font-size:28px;font-weight:600;letter-spacing:-.01em}
+.metric span{color:var(--secondary);font-size:13px}
+.tabs{display:flex;gap:28px;margin:56px 0 0;border-bottom:1px solid var(--border)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;
+  color:var(--secondary);font-size:15px;font-family:inherit;
+  padding:0 0 12px;margin-bottom:-1px;cursor:pointer}
+.tabs button:hover{color:var(--text)}
+.tabs button.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
+.card{display:none;padding:36px 0 64px}
 .card.active{display:block}
-.card h2{margin:0 0 4px;color:var(--navy)}
-.card .sub{margin:0 0 18px;color:var(--muted);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:5px}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:15px;background:#fbfdff}
-.check{display:flex;align-items:center;gap:8px;padding-top:26px;font-size:14px}
-.check input{width:auto}
-.run{margin-top:20px;background:var(--teal);color:#fff;border:0;padding:13px 30px;border-radius:10px;
-  font-size:16px;font-weight:700;cursor:pointer}
-.run:disabled{opacity:.55;cursor:wait}
-.result{margin-top:20px;background:#f4f9fb;border:1px solid var(--line);border-radius:12px;padding:18px;display:none}
+.card h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.card .sub{color:var(--secondary);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+label{display:block;font-size:14px;color:var(--secondary);margin-bottom:6px}
+input,select{width:100%;padding:9px 12px;background:var(--input);
+  border:1px solid var(--border);border-radius:6px;font-size:14px;
+  color:var(--text);font-family:inherit;color-scheme:dark}
+input:focus,select:focus{outline:none;border-color:#52525B}
+.check{display:flex;align-items:center;gap:8px;padding-top:30px;
+  font-size:14px;color:var(--secondary)}
+.check input{width:auto;accent-color:#FAFAFA}
+.run{margin-top:28px;background:var(--text);color:#000;border:0;
+  padding:10px 22px;border-radius:6px;font-size:14px;font-weight:500;
+  font-family:inherit;cursor:pointer}
+.run:hover{background:#E4E4E7}
+.run:disabled{opacity:.5;cursor:wait}
+.result{margin-top:28px;background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:24px;display:none}
 .result.show{display:block}
-.big{font-size:34px;font-weight:800;color:var(--navy)}
-.big small{font-size:15px;font-weight:600;color:var(--muted)}
-.bar{height:14px;background:#e1edf2;border-radius:999px;overflow:hidden;margin:10px 0 6px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--navy));border-radius:999px;transition:width .5s}
-.note{color:var(--muted);font-size:14px}
-ul.adj{margin:8px 0 0;padding-left:20px;color:#33566b;font-size:14px}
-.pill{display:inline-block;padding:4px 14px;border-radius:999px;color:#fff;font-weight:700;font-size:14px;text-transform:capitalize}
-.pill.low{background:#2e9e5b}.pill.medium{background:#e0a100}.pill.high{background:#d64545}
-.error{color:#b3261e;font-weight:600}
-footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 16px 40px}
-footer a{color:var(--teal);font-weight:600;text-decoration:none}
+.big{font-size:36px;font-weight:600;letter-spacing:-.02em}
+.big small{font-size:14px;font-weight:400;color:var(--secondary)}
+.bar{height:6px;background:#27272A;border-radius:3px;overflow:hidden;margin:16px 0 10px}
+.bar i{display:block;height:100%;background:#FAFAFA;transition:width .5s}
+.note{color:var(--secondary);font-size:14px}
+ul.adj{margin:12px 0 0;padding-left:18px;color:var(--secondary);font-size:14px}
+.risk{font-size:14px;font-weight:600;color:var(--text)}
+.error{color:#F87171;font-size:14px}
+footer{border-top:1px solid var(--border)}
+.footer-inner{max-width:1100px;margin:0 auto;padding:28px 24px 40px;
+  color:var(--muted);font-size:13px;display:flex;gap:8px;flex-wrap:wrap}
+.footer-inner a{color:var(--secondary)}
+.footer-inner a:hover{color:var(--text)}
+@media(max-width:640px){
+  .topnav{display:none}
+  .hero{padding:48px 0 36px}
+  .hero h1{font-size:32px}
+  .metric+.metric{border-left:0;padding-left:0}
+  .tabs{gap:18px;overflow-x:auto}
+  .tabs button{white-space:nowrap}
+}
 </style></head><body>
-<header>
-  <h1>✈️ Airline Ticket Intelligence</h1>
-  <p>Machine-learning tools for airline ticketing — demand forecasting, dynamic pricing and no-show prediction, served as a FastAPI service.</p>
-  <span class="badge">Synthetic / model data demo — real airline data is not public</span>
-</header>
 
-<section class="metrics">
-  <div class="metric"><b>6.79</b><span>Demand MAE (passengers)</span></div>
-  <div class="metric"><b>৳855</b><span>Pricing MAE</span></div>
-  <div class="metric"><b>0.693</b><span>No-show ROC-AUC</span></div>
-</section>
+<div class="topbar"><div class="topbar-inner">
+  <a class="logo" href="/">✈ Airline Ticket Intelligence</a>
+  <nav class="topnav">
+    <a onclick="show('demand')">Demand</a>
+    <a onclick="show('price')">Pricing</a>
+    <a onclick="show('noshow')">No-Show</a>
+    <a href="/docs">API Docs</a>
+  </nav>
+  <a class="btn-github" href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a>
+</div></div>
 
-<main>
+<div class="container">
+  <section class="hero">
+    <p class="eyebrow">Machine-learning tools for airline ticketing</p>
+    <h1>Forecast demand. Price smarter.</h1>
+    <p>Demand forecasting, dynamic pricing and no-show prediction for airline
+    ticketing, served as a FastAPI service.</p>
+    <p class="honesty">Synthetic / model data demo — real airline data is not public.</p>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="num">01</div><b>6.79</b><span>Demand MAE (passengers)</span></div>
+    <div class="metric"><div class="num">02</div><b>৳855</b><span>Pricing MAE</span></div>
+    <div class="metric"><div class="num">03</div><b>0.693</b><span>No-show ROC-AUC</span></div>
+  </section>
+
   <nav class="tabs">
-    <button id="tab-demand" class="active" onclick="show('demand')">📈 Demand Forecast</button>
-    <button id="tab-price" onclick="show('price')">💰 Dynamic Pricing</button>
-    <button id="tab-noshow" onclick="show('noshow')">🧍 No-Show Prediction</button>
+    <button id="tab-demand" class="active" onclick="show('demand')">Demand Forecast</button>
+    <button id="tab-price" onclick="show('price')">Dynamic Pricing</button>
+    <button id="tab-noshow" onclick="show('noshow')">No-Show Prediction</button>
   </nav>
 
   <section class="card active" id="card-demand">
@@ -205,7 +256,7 @@ footer a{color:var(--teal);font-weight:600;text-decoration:none}
       <div><label>Planned fare vs base fare (×)</label><input type="number" id="d-ratio" value="1.0" step="0.05" min="0.5" max="2"></div>
       <div class="check"><input type="checkbox" id="d-promo"><span>Promo running</span></div>
     </div>
-    <button class="run" id="d-btn" onclick="runDemand()">Forecast demand</button>
+    <button class="run" id="d-btn" onclick="runDemand()">Predict →</button>
     <div class="result" id="d-out"></div>
   </section>
 
@@ -219,7 +270,7 @@ footer a{color:var(--teal);font-weight:600;text-decoration:none}
       <div><label>Avg. booking lead (days)</label><input type="number" id="p-lead" value="21" min="0" max="120"></div>
       <div class="check"><input type="checkbox" id="p-promo"><span>Promo running</span></div>
     </div>
-    <button class="run" id="p-btn" onclick="runPrice()">Suggest price</button>
+    <button class="run" id="p-btn" onclick="runPrice()">Predict →</button>
     <div class="result" id="p-out"></div>
   </section>
 
@@ -240,16 +291,16 @@ footer a{color:var(--teal);font-weight:600;text-decoration:none}
       <div><label>Group size</label><input type="number" id="n-group" value="1" min="1" max="20"></div>
       <div><label>Fare paid vs base fare (×)</label><input type="number" id="n-ratio" value="1.0" step="0.05" min="0.3" max="3"></div>
     </div>
-    <button class="run" id="n-btn" onclick="runNoShow()">Predict no-show risk</button>
+    <button class="run" id="n-btn" onclick="runNoShow()">Predict →</button>
     <div class="result" id="n-out"></div>
   </section>
-</main>
+</div>
 
-<footer>
-  Built by <b>Sheikh Nazmul Islam</b> ·
-  <a href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a> ·
+<footer><div class="footer-inner">
+  <span>Built by Sheikh Nazmul Islam</span><span>·</span>
+  <a href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a><span>·</span>
   <a href="/docs">API docs</a>
-</footer>
+</div></footer>
 
 <script>
 const ROUTES = ["DAC-CGP","DAC-CXB","DAC-ZYL","DAC-JSR","DAC-BZL",
@@ -285,12 +336,12 @@ async function run(btnId, outId, label, fn) {
   btn.disabled = true; btn.textContent = "Predicting…";
   out.className = "result show"; out.innerHTML = '<span class="note">Running the model…</span>';
   try { out.innerHTML = await fn(); }
-  catch (e) { out.innerHTML = '<span class="error">⚠️ ' + e.message + '</span>'; }
+  catch (e) { out.innerHTML = '<span class="error">' + e.message + '</span>'; }
   btn.disabled = false; btn.textContent = label;
 }
 
 function runDemand() {
-  run("d-btn","d-out","Forecast demand", async () => {
+  run("d-btn","d-out","Predict →", async () => {
     const d = await post("/predict/demand", {
       route: $("d-route").value, departure_date: $("d-date").value,
       avg_lead_days: +$("d-lead").value, price_ratio: +$("d-ratio").value,
@@ -302,7 +353,7 @@ function runDemand() {
   });
 }
 function runPrice() {
-  run("p-btn","p-out","Suggest price", async () => {
+  run("p-btn","p-out","Predict →", async () => {
     const p = await post("/predict/price", {
       route: $("p-route").value, departure_date: $("p-date").value,
       seats_sold: +$("p-sold").value, avg_lead_days: +$("p-lead").value,
@@ -316,7 +367,7 @@ function runPrice() {
   });
 }
 function runNoShow() {
-  run("n-btn","n-out","Predict no-show risk", async () => {
+  run("n-btn","n-out","Predict →", async () => {
     const dow = (new Date($("n-date").value + "T00:00:00").getDay() + 6) % 7; // Mon=0
     const n = await post("/predict/no-show", {
       route: $("n-route").value, fare_class: $("n-class").value,
@@ -324,10 +375,10 @@ function runNoShow() {
       group_size: +$("n-group").value, price_ratio: +$("n-ratio").value,
       day_of_week: dow});
     const pct = (n.no_show_probability * 100).toFixed(1);
-    return `<div class="big">${pct}% <small>no-show probability</small>
-      <span class="pill ${n.risk_band}">${n.risk_band} risk</span></div>
+    const band = n.risk_band.charAt(0).toUpperCase() + n.risk_band.slice(1);
+    return `<div class="big">${pct}% <small>no-show probability</small></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
-      <span class="note">${n.recommendation}</span>`;
+      <span class="risk">${band} risk.</span> <span class="note">${n.recommendation}</span>`;
   });
 }
 </script>
