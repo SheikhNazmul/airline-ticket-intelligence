@@ -131,86 +131,77 @@ DEMO_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Airline Ticket Intelligence</title>
 <style>
-:root{--bg:#09090B;--panel:#18181B;--input:#1C1C1F;--border:#27272A;
-  --text:#FAFAFA;--secondary:#A1A1AA;--muted:#71717A}
 *{box-sizing:border-box}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;
-  background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;
-  -webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.topbar{position:sticky;top:0;z-index:10;background:var(--bg);
-  border-bottom:1px solid var(--border)}
-.topbar-inner{max-width:1100px;margin:0 auto;padding:0 24px;height:64px;
-  display:flex;align-items:center;gap:32px}
-.logo{font-weight:600;font-size:15px;white-space:nowrap}
-.topnav{display:flex;gap:24px;margin-left:auto}
-.topnav a{color:var(--secondary);font-size:14px;cursor:pointer}
-.topnav a:hover{color:var(--text)}
-.btn-github{background:var(--text);color:#000;font-size:14px;font-weight:500;
-  padding:7px 16px;border-radius:6px;white-space:nowrap}
-.btn-github:hover{background:#E4E4E7}
-.container{max-width:1100px;margin:0 auto;padding:0 24px}
-.hero{padding:72px 0 48px}
-.eyebrow{color:var(--muted);font-size:13px;letter-spacing:.04em;
-  text-transform:uppercase;margin:0 0 16px}
-.hero h1{font-size:44px;font-weight:700;letter-spacing:-.02em;
-  line-height:1.1;margin:0 0 16px}
-.hero p{color:var(--secondary);max-width:620px;margin:0 0 12px}
-.hero .honesty{color:var(--muted);font-size:13px;margin:0}
-.metrics{display:flex;flex-wrap:wrap;border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border)}
-.metric{flex:1;min-width:180px;padding:24px 24px 24px 0}
-.metric+.metric{border-left:1px solid var(--border);padding-left:24px}
-.metric .num{color:var(--muted);font-size:12px;margin-bottom:8px}
-.metric b{display:block;font-size:28px;font-weight:600;letter-spacing:-.01em}
-.metric span{color:var(--secondary);font-size:13px}
-.tabs{display:flex;gap:28px;margin:56px 0 0;border-bottom:1px solid var(--border)}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;
-  color:var(--secondary);font-size:15px;font-family:inherit;
-  padding:0 0 12px;margin-bottom:-1px;cursor:pointer}
-.tabs button:hover{color:var(--text)}
-.tabs button.active{color:var(--text);border-bottom-color:var(--text);font-weight:500}
-.card{display:none;padding:36px 0 64px}
+  background:#EEF3F6;color:#1F2A33;font-size:15px;line-height:1.55}
+a{text-decoration:none}
+.topbar{background:#0B3C5D;color:#fff}
+.topbar-inner{max-width:980px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.logo{color:#fff;font-weight:600;font-size:17px}
+.topnav{display:flex;gap:20px;margin-left:auto}
+.topnav a{color:#C9DCE8;font-size:14px;cursor:pointer}
+.topnav a:hover{color:#fff}
+.btn-github{background:#1D8A99;color:#fff;font-size:14px;font-weight:500;
+  padding:7px 16px;border-radius:6px}
+.btn-github:hover{background:#17707D}
+.container{max-width:980px;margin:0 auto;padding:0 20px 56px}
+.hero{text-align:center;padding:48px 0 28px}
+.hero h1{font-size:36px;color:#0B3C5D;margin:0 0 10px;letter-spacing:-.01em}
+.hero p{color:#4A5B68;max-width:640px;margin:0 auto 8px}
+.hero .honesty{color:#7A8B97;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:16px;margin:24px 0 36px}
+.metric{background:#fff;border:1px solid #D8E2E9;border-radius:10px;
+  padding:20px;text-align:center}
+.metric b{display:block;font-size:30px;color:#0B3C5D}
+.metric span{color:#5B6E7C;font-size:13px}
+.tabs{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.tabs button{background:#fff;border:1px solid #C4D3DD;color:#0B3C5D;
+  font-size:15px;font-family:inherit;font-weight:500;padding:10px 24px;
+  border-radius:8px;cursor:pointer}
+.tabs button:hover{border-color:#1D8A99}
+.tabs button.active{background:#0B3C5D;border-color:#0B3C5D;color:#fff}
+.card{display:none;background:#fff;border:1px solid #D8E2E9;border-radius:12px;
+  padding:32px}
 .card.active{display:block}
-.card h2{font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
-.card .sub{color:var(--secondary);margin:0 0 28px}
+.card h2{font-size:22px;color:#0B3C5D;margin:0 0 4px;text-align:center}
+.card .sub{color:#5B6E7C;margin:0 0 26px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-label{display:block;font-size:14px;color:var(--secondary);margin-bottom:6px}
-input,select{width:100%;padding:9px 12px;background:var(--input);
-  border:1px solid var(--border);border-radius:6px;font-size:14px;
-  color:var(--text);font-family:inherit;color-scheme:dark}
-input:focus,select:focus{outline:none;border-color:#52525B}
+label{display:block;font-size:14px;color:#3E4F5C;margin-bottom:6px}
+input,select{width:100%;padding:9px 12px;background:#fff;
+  border:1px solid #C4D3DD;border-radius:6px;font-size:14px;
+  color:#1F2A33;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:#1D8A99}
 .check{display:flex;align-items:center;gap:8px;padding-top:30px;
-  font-size:14px;color:var(--secondary)}
-.check input{width:auto;accent-color:#FAFAFA}
-.run{margin-top:28px;background:var(--text);color:#000;border:0;
-  padding:10px 22px;border-radius:6px;font-size:14px;font-weight:500;
+  font-size:14px;color:#3E4F5C}
+.check input{width:auto;accent-color:#1D8A99}
+.run{display:block;margin:28px auto 0;background:#1D8A99;color:#fff;border:0;
+  padding:11px 34px;border-radius:8px;font-size:15px;font-weight:500;
   font-family:inherit;cursor:pointer}
-.run:hover{background:#E4E4E7}
-.run:disabled{opacity:.5;cursor:wait}
-.result{margin-top:28px;background:var(--panel);border:1px solid var(--border);
-  border-radius:8px;padding:24px;display:none}
+.run:hover{background:#17707D}
+.run:disabled{opacity:.55;cursor:wait}
+.result{margin-top:26px;background:#F2F7F9;border:1px solid #D8E2E9;
+  border-radius:10px;padding:24px;display:none;text-align:center}
 .result.show{display:block}
-.big{font-size:36px;font-weight:600;letter-spacing:-.02em}
-.big small{font-size:14px;font-weight:400;color:var(--secondary)}
-.bar{height:6px;background:#27272A;border-radius:3px;overflow:hidden;margin:16px 0 10px}
-.bar i{display:block;height:100%;background:#FAFAFA;transition:width .5s}
-.note{color:var(--secondary);font-size:14px}
-ul.adj{margin:12px 0 0;padding-left:18px;color:var(--secondary);font-size:14px}
-.risk{font-size:14px;font-weight:600;color:var(--text)}
-.error{color:#F87171;font-size:14px}
-footer{border-top:1px solid var(--border)}
-.footer-inner{max-width:1100px;margin:0 auto;padding:28px 24px 40px;
-  color:var(--muted);font-size:13px;display:flex;gap:8px;flex-wrap:wrap}
-.footer-inner a{color:var(--secondary)}
-.footer-inner a:hover{color:var(--text)}
+.big{font-size:36px;font-weight:600;color:#0B3C5D}
+.big small{font-size:14px;font-weight:400;color:#5B6E7C}
+.bar{height:8px;background:#DCE7ED;border-radius:4px;overflow:hidden;
+  margin:16px auto 10px;max-width:520px}
+.bar i{display:block;height:100%;background:#1D8A99;transition:width .5s}
+.note{color:#5B6E7C;font-size:14px}
+ul.adj{margin:12px auto 0;padding-left:18px;color:#5B6E7C;font-size:14px;
+  text-align:left;max-width:520px}
+.risk{font-size:14px;font-weight:600;color:#0B3C5D}
+.error{color:#B3261E;font-size:14px}
+footer{border-top:1px solid #D8E2E9;background:#fff}
+.footer-inner{max-width:980px;margin:0 auto;padding:24px 20px 32px;
+  color:#7A8B97;font-size:13px;text-align:center}
+.footer-inner a{color:#1D8A99}
 @media(max-width:640px){
   .topnav{display:none}
-  .hero{padding:48px 0 36px}
-  .hero h1{font-size:32px}
-  .metric+.metric{border-left:0;padding-left:0}
-  .tabs{gap:18px;overflow-x:auto}
-  .tabs button{white-space:nowrap}
+  .hero h1{font-size:28px}
+  .card{padding:22px 18px}
 }
 </style></head><body>
 
@@ -227,17 +218,16 @@ footer{border-top:1px solid var(--border)}
 
 <div class="container">
   <section class="hero">
-    <p class="eyebrow">Machine-learning tools for airline ticketing</p>
-    <h1>Forecast demand. Price smarter.</h1>
+    <h1>Airline Ticket Intelligence</h1>
     <p>Demand forecasting, dynamic pricing and no-show prediction for airline
     ticketing, served as a FastAPI service.</p>
     <p class="honesty">Synthetic / model data demo — real airline data is not public.</p>
   </section>
 
   <section class="metrics">
-    <div class="metric"><div class="num">01</div><b>6.79</b><span>Demand MAE (passengers)</span></div>
-    <div class="metric"><div class="num">02</div><b>৳855</b><span>Pricing MAE</span></div>
-    <div class="metric"><div class="num">03</div><b>0.693</b><span>No-show ROC-AUC</span></div>
+    <div class="metric"><b>6.79</b><span>Demand MAE (passengers)</span></div>
+    <div class="metric"><b>BDT 855</b><span>Pricing MAE</span></div>
+    <div class="metric"><b>0.693</b><span>No-show ROC-AUC</span></div>
   </section>
 
   <nav class="tabs">
@@ -256,7 +246,7 @@ footer{border-top:1px solid var(--border)}
       <div><label>Planned fare vs base fare (×)</label><input type="number" id="d-ratio" value="1.0" step="0.05" min="0.5" max="2"></div>
       <div class="check"><input type="checkbox" id="d-promo"><span>Promo running</span></div>
     </div>
-    <button class="run" id="d-btn" onclick="runDemand()">Predict →</button>
+    <button class="run" id="d-btn" onclick="runDemand()">Predict</button>
     <div class="result" id="d-out"></div>
   </section>
 
@@ -270,7 +260,7 @@ footer{border-top:1px solid var(--border)}
       <div><label>Avg. booking lead (days)</label><input type="number" id="p-lead" value="21" min="0" max="120"></div>
       <div class="check"><input type="checkbox" id="p-promo"><span>Promo running</span></div>
     </div>
-    <button class="run" id="p-btn" onclick="runPrice()">Predict →</button>
+    <button class="run" id="p-btn" onclick="runPrice()">Predict</button>
     <div class="result" id="p-out"></div>
   </section>
 
@@ -291,14 +281,14 @@ footer{border-top:1px solid var(--border)}
       <div><label>Group size</label><input type="number" id="n-group" value="1" min="1" max="20"></div>
       <div><label>Fare paid vs base fare (×)</label><input type="number" id="n-ratio" value="1.0" step="0.05" min="0.3" max="3"></div>
     </div>
-    <button class="run" id="n-btn" onclick="runNoShow()">Predict →</button>
+    <button class="run" id="n-btn" onclick="runNoShow()">Predict</button>
     <div class="result" id="n-out"></div>
   </section>
 </div>
 
 <footer><div class="footer-inner">
-  <span>Built by Sheikh Nazmul Islam</span><span>·</span>
-  <a href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a><span>·</span>
+  Built by Sheikh Nazmul Islam ·
+  <a href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a> ·
   <a href="/docs">API docs</a>
 </div></footer>
 
@@ -323,7 +313,7 @@ function show(name) {
   }
 }
 const $ = id => document.getElementById(id);
-const bdt = n => "৳" + Math.round(n).toLocaleString("en-IN");
+const bdt = n => "BDT " + Math.round(n).toLocaleString("en-IN");
 
 async function post(url, body) {
   const r = await fetch(url, {method:"POST",
@@ -341,7 +331,7 @@ async function run(btnId, outId, label, fn) {
 }
 
 function runDemand() {
-  run("d-btn","d-out","Predict →", async () => {
+  run("d-btn","d-out","Predict", async () => {
     const d = await post("/predict/demand", {
       route: $("d-route").value, departure_date: $("d-date").value,
       avg_lead_days: +$("d-lead").value, price_ratio: +$("d-ratio").value,
@@ -353,7 +343,7 @@ function runDemand() {
   });
 }
 function runPrice() {
-  run("p-btn","p-out","Predict →", async () => {
+  run("p-btn","p-out","Predict", async () => {
     const p = await post("/predict/price", {
       route: $("p-route").value, departure_date: $("p-date").value,
       seats_sold: +$("p-sold").value, avg_lead_days: +$("p-lead").value,
@@ -367,7 +357,7 @@ function runPrice() {
   });
 }
 function runNoShow() {
-  run("n-btn","n-out","Predict →", async () => {
+  run("n-btn","n-out","Predict", async () => {
     const dow = (new Date($("n-date").value + "T00:00:00").getDay() + 6) % 7; // Mon=0
     const n = await post("/predict/no-show", {
       route: $("n-route").value, fare_class: $("n-class").value,
