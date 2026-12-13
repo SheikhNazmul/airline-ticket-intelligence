@@ -26,6 +26,9 @@ ROUTES = {
     "DAC-KUL": (142, 22400, 189, 2),  # Dhaka - Kuala Lumpur
 }
 
+DOMESTIC_ROUTES = ["DAC-CGP", "DAC-CXB", "DAC-ZYL", "DAC-JSR", "DAC-BZL", "DAC-RJH"]
+INTERNATIONAL_ROUTES = [r for r in ROUTES if r not in DOMESTIC_ROUTES]
+
 # Approximate holiday windows (month, day, span_days, demand_multiplier)
 HOLIDAYS = [
     (3, 28, 7, 1.55),    # Eid-ul-Fitr window (approx)
@@ -109,9 +112,8 @@ def generate_booking_frame(seed: int = 7, n: int = 60000) -> pd.DataFrame:
     refundable = (fare_class != "economy_saver").astype(int)
     price_ratio = np.clip(rng.normal(1.0, 0.18, size=n), 0.55, 1.9)
     dow = rng.integers(0, 7, size=n)
-    is_international = np.array([r not in
-                                 ("DAC-CGP", "DAC-CXB", "DAC-ZYL", "DAC-JSR",
-                                  "DAC-BZL", "DAC-RJH") for r in route]).astype(int)
+    is_international = np.array([r not in DOMESTIC_ROUTES
+                                 for r in route]).astype(int)
     # Logistic no-show propensity: cheap saver fares, long lead, agent/OTA
     # channels and solo travellers no-show more; business/refundable less.
     logit = (-2.55
@@ -141,9 +143,6 @@ if __name__ == "__main__":
     print(f"demand rows={len(d)}  mean booked={d.passengers_booked.mean():.1f}  "
           f"mean load={d.load_factor.mean():.2f}")
     print(f"booking rows={len(b)}  no-show rate={b.no_show.mean():.3f}")
-
-DOMESTIC_ROUTES = ["DAC-CGP", "DAC-CXB", "DAC-ZYL", "DAC-JSR", "DAC-BZL", "DAC-RJH"]
-INTERNATIONAL_ROUTES = [r for r in ROUTES if r not in DOMESTIC_ROUTES]
 
 
 def is_international(route: str) -> bool:
