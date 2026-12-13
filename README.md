@@ -117,6 +117,18 @@ pricing are regressors evaluated on a time-based split; no-show is a
 classifier evaluated on a stratified split. Feature lists live in
 `train.py` (`DEMAND_FEATURES`, `PRICE_FEATURES`, `NOSHOW_FEATURES`).
 
+## Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/` | Demo page |
+| GET | `/health` | Status, version, loaded models |
+| GET | `/routes` | Served routes with base fare and seats |
+| GET | `/metrics` | Held-out evaluation metrics |
+| POST | `/predict/demand` | Passenger demand forecast |
+| POST | `/predict/price` | Dynamic fare suggestion |
+| POST | `/predict/no-show` | No-show probability and risk band |
+
 ## Roadmap
 
 - **Real data integration:** replace the generator with ERP/reservation
