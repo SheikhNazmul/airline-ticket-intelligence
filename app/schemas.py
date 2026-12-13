@@ -66,3 +66,11 @@ class NoShowResponse(BaseModel):
     no_show_probability: float
     risk_band: Literal["low", "medium", "high"]
     recommendation: str
+
+class RouteInfo(BaseModel):
+    """Static route metadata served by GET /routes."""
+    route: str
+    base_fare_bdt: int
+    seats: int
+    flights_per_day: int
+    international: bool

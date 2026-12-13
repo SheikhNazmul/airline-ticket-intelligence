@@ -20,11 +20,11 @@ from app.models import load_models
 from app.pricing import apply_pricing_rules
 from app.risk import risk_band
 from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
-                         NoShowResponse, PriceRequest, PriceResponse)
-from src.data_gen import ROUTES
+                         NoShowResponse, PriceRequest, PriceResponse, RouteInfo)
+from src.data_gen import ROUTES, is_international
 from src.features import date_features as _date_features
 
-INTERNATIONAL = {"DAC-CCU", "DAC-KTM", "DAC-BKK", "DAC-KUL"}
+
 
 logging.basicConfig(level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -94,7 +94,7 @@ def predict_no_show(req: NoShowRequest):
            "group_size": req.group_size,
            "refundable": int(req.fare_class != "economy_saver"),
            "price_ratio": req.price_ratio, "day_of_week": req.day_of_week,
-           "is_international": int(req.route in INTERNATIONAL)}
+           "is_international": int(is_international(req.route))}
     p = float(load_models()["noshow"].predict_proba(pd.DataFrame([row]))[0, 1])
     band, rec = risk_band(p)
     return NoShowResponse(no_show_probability=round(p, 3), risk_band=band,
@@ -105,3 +105,10 @@ def predict_no_show(req: NoShowRequest):
 @app.get("/", response_class=HTMLResponse)
 def demo():
     return DEMO_HTML
+
+@app.get("/routes", response_model=list[RouteInfo])
+def list_routes():
+    """All routes the models serve, with base fare and capacity."""
+    return [RouteInfo(route=r, base_fare_bdt=fare, seats=seats,
+                      flights_per_day=flights, international=is_international(r))
+            for r, (_, fare, seats, flights) in ROUTES.items()]
