@@ -104,7 +104,7 @@ the API also trains on startup if artifacts are missing.
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q        # 11 tests: data shape/ranges, holiday peak, seeded
+pytest -q        # data, training, API and unit tests: data shape/ranges, holiday peak, seeded
                  # reproducibility, training metrics sanity, all endpoints
 ```
 
