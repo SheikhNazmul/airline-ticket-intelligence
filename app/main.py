@@ -20,7 +20,8 @@ from fastapi.responses import HTMLResponse
 from app.demo import DEMO_HTML
 from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
                          NoShowResponse, PriceRequest, PriceResponse)
-from src.data_gen import ROUTES, _holiday_multiplier
+from src.data_gen import ROUTES
+from src.features import date_features as _date_features
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -49,12 +50,6 @@ def _load_models() -> dict:
             _models[key] = joblib.load(MODELS / fname)
     return _models
 
-
-def _date_features(d: date) -> dict:
-    mult = float(_holiday_multiplier(pd.DatetimeIndex([pd.Timestamp(d)]))[0])
-    return {"day_of_week": d.weekday(), "month": d.month,
-            "is_weekend": int(d.weekday() >= 4),
-            "is_holiday": int(mult > 1.0), "holiday_mult": mult}
 
 
 @app.middleware("http")
