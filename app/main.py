@@ -10,14 +10,13 @@ from __future__ import annotations
 import logging
 import time
 from datetime import date
-from pathlib import Path
 
-import joblib
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 
 from app.demo import DEMO_HTML
+from app.models import load_models
 from app.pricing import apply_pricing_rules
 from app.risk import risk_band
 from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
@@ -25,8 +24,6 @@ from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
 from src.data_gen import ROUTES
 from src.features import date_features as _date_features
 
-ROOT = Path(__file__).resolve().parent.parent
-MODELS = ROOT / "models"
 INTERNATIONAL = {"DAC-CCU", "DAC-KTM", "DAC-BKK", "DAC-KUL"}
 
 logging.basicConfig(level=logging.INFO,
@@ -37,20 +34,6 @@ app = FastAPI(title="Airline Ticket Intelligence",
               description="Demand forecasting, dynamic pricing and no-show "
                           "prediction for airline ticketing (synthetic-data demo).",
               version="1.0.0")
-
-_models: dict = {}
-
-
-def _load_models() -> dict:
-    if not _models:
-        needed = {"demand": "demand_model.joblib", "price": "price_model.joblib",
-                  "noshow": "noshow_model.joblib"}
-        if not all((MODELS / f).exists() for f in needed.values()):
-            from train import train_all
-            train_all(MODELS)
-        for key, fname in needed.items():
-            _models[key] = joblib.load(MODELS / fname)
-    return _models
 
 
 
@@ -65,7 +48,7 @@ async def log_requests(request: Request, call_next):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "models_loaded": sorted(_load_models())}
+    return {"status": "ok", "models_loaded": sorted(load_models())}
 
 
 @app.post("/predict/demand", response_model=DemandResponse)
@@ -75,7 +58,7 @@ def predict_demand(req: DemandRequest):
            "promo_flag": req.promo_flag, "avg_lead_days": req.avg_lead_days,
            "price_ratio": req.price_ratio, "base_fare_bdt": base_fare,
            "seats": seats}
-    pred = float(_load_models()["demand"].predict(pd.DataFrame([row]))[0])
+    pred = float(load_models()["demand"].predict(pd.DataFrame([row]))[0])
     pred = max(0.0, min(pred, seats * 1.15))
     return DemandResponse(route=req.route, departure_date=req.departure_date,
                           predicted_passengers=round(pred, 1), seats=seats,
@@ -92,7 +75,7 @@ def predict_price(req: PriceRequest):
            "is_holiday": feats["is_holiday"], "promo_flag": req.promo_flag,
            "avg_lead_days": req.avg_lead_days, "load_factor": load,
            "base_fare_bdt": base_fare, "seats": seats}
-    model_price = float(_load_models()["price"].predict(pd.DataFrame([row]))[0])
+    model_price = float(load_models()["price"].predict(pd.DataFrame([row]))[0])
 
     price, adjustments = apply_pricing_rules(
         model_price, base_fare, load, req.avg_lead_days, bool(feats["is_holiday"]))
@@ -112,7 +95,7 @@ def predict_no_show(req: NoShowRequest):
            "refundable": int(req.fare_class != "economy_saver"),
            "price_ratio": req.price_ratio, "day_of_week": req.day_of_week,
            "is_international": int(req.route in INTERNATIONAL)}
-    p = float(_load_models()["noshow"].predict_proba(pd.DataFrame([row]))[0, 1])
+    p = float(load_models()["noshow"].predict_proba(pd.DataFrame([row]))[0, 1])
     band, rec = risk_band(p)
     return NoShowResponse(no_show_probability=round(p, 3), risk_band=band,
                           recommendation=rec)
