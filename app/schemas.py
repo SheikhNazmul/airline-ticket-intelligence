@@ -34,7 +34,7 @@ class PriceRequest(BaseModel):
     """Inputs for dynamic pricing."""
     route: Route
     departure_date: date
-    seats_sold: int = Field(..., ge=0)
+    seats_sold: int = Field(..., ge=0, le=400, description="Seats already sold")
     avg_lead_days: float = Field(21, ge=0, le=120)
     promo_flag: int = Field(0, ge=0, le=1)
 
