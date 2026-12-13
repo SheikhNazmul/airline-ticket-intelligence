@@ -129,6 +129,15 @@ classifier evaluated on a stratified split. Feature lists live in
 | POST | `/predict/price` | Dynamic fare suggestion |
 | POST | `/predict/no-show` | No-show probability and risk band |
 
+## Limitations
+
+- Synthetic data: relationships are designed, not measured, so metric
+  values show pipeline quality, not real-world accuracy.
+- Holiday windows are approximate fixed dates; Eid moves each year.
+- No booking-curve features yet (bookings by days-before-departure).
+- Pricing rules are transparent heuristics on top of the fare model,
+  not a joint revenue optimiser.
+
 ## Roadmap
 
 - **Real data integration:** replace the generator with ERP/reservation
