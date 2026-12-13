@@ -141,3 +141,11 @@ if __name__ == "__main__":
     print(f"demand rows={len(d)}  mean booked={d.passengers_booked.mean():.1f}  "
           f"mean load={d.load_factor.mean():.2f}")
     print(f"booking rows={len(b)}  no-show rate={b.no_show.mean():.3f}")
+
+DOMESTIC_ROUTES = ["DAC-CGP", "DAC-CXB", "DAC-ZYL", "DAC-JSR", "DAC-BZL", "DAC-RJH"]
+INTERNATIONAL_ROUTES = [r for r in ROUTES if r not in DOMESTIC_ROUTES]
+
+
+def is_international(route: str) -> bool:
+    """True for routes leaving Bangladesh."""
+    return route in INTERNATIONAL_ROUTES
