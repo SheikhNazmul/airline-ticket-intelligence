@@ -19,6 +19,7 @@ from fastapi.responses import HTMLResponse
 
 from app.demo import DEMO_HTML
 from app.pricing import apply_pricing_rules
+from app.risk import risk_band
 from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
                          NoShowResponse, PriceRequest, PriceResponse)
 from src.data_gen import ROUTES
@@ -112,13 +113,7 @@ def predict_no_show(req: NoShowRequest):
            "price_ratio": req.price_ratio, "day_of_week": req.day_of_week,
            "is_international": int(req.route in INTERNATIONAL)}
     p = float(_load_models()["noshow"].predict_proba(pd.DataFrame([row]))[0, 1])
-    if p < 0.08:
-        band, rec = "low", "Standard handling; no overbooking allowance needed for this booking."
-    elif p < 0.18:
-        band, rec = "medium", "Send a reminder/confirmation message before departure."
-    else:
-        band, rec = "high", ("High no-show risk: request reconfirmation and count this "
-                             "seat toward the flight's overbooking allowance.")
+    band, rec = risk_band(p)
     return NoShowResponse(no_show_probability=round(p, 3), risk_band=band,
                           recommendation=rec)
 
