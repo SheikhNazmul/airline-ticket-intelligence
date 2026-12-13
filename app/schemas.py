@@ -5,11 +5,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+"""Request/response schemas for the prediction endpoints."""
+
 Route = Literal["DAC-CGP", "DAC-CXB", "DAC-ZYL", "DAC-JSR", "DAC-BZL",
                 "DAC-RJH", "DAC-CCU", "DAC-KTM", "DAC-BKK", "DAC-KUL"]
 
 
 class DemandRequest(BaseModel):
+    """Inputs for demand forecasting."""
     route: Route
     departure_date: date
     avg_lead_days: float = Field(21, ge=0, le=120)
@@ -19,6 +22,7 @@ class DemandRequest(BaseModel):
 
 
 class DemandResponse(BaseModel):
+    """Predicted passengers and load factor."""
     route: str
     departure_date: date
     predicted_passengers: float
@@ -27,6 +31,7 @@ class DemandResponse(BaseModel):
 
 
 class PriceRequest(BaseModel):
+    """Inputs for dynamic pricing."""
     route: Route
     departure_date: date
     seats_sold: int = Field(..., ge=0)
@@ -35,6 +40,7 @@ class PriceRequest(BaseModel):
 
 
 class PriceResponse(BaseModel):
+    """Suggested fare with transparent adjustments."""
     route: str
     departure_date: date
     suggested_price_bdt: float
@@ -45,6 +51,7 @@ class PriceResponse(BaseModel):
 
 
 class NoShowRequest(BaseModel):
+    """Inputs for no-show prediction."""
     route: Route
     fare_class: Literal["economy_saver", "economy_flex", "business"]
     channel: Literal["website", "app", "agent", "ota"]
@@ -55,6 +62,7 @@ class NoShowRequest(BaseModel):
 
 
 class NoShowResponse(BaseModel):
+    """No-show probability, risk band and recommendation."""
     no_show_probability: float
     risk_band: Literal["low", "medium", "high"]
     recommendation: str
