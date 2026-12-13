@@ -1,12 +1,9 @@
 """Model artifact loading (trains on first use if artifacts are missing)."""
 from __future__ import annotations
 
-from pathlib import Path
-
 import joblib
 
-ROOT = Path(__file__).resolve().parent.parent
-MODELS = ROOT / "models"
+from app.config import MODELS_DIR as MODELS
 _FILES = {"demand": "demand_model.joblib", "price": "price_model.joblib",
           "noshow": "noshow_model.joblib"}
 _cache: dict = {}

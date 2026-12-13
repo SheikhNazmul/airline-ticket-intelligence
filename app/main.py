@@ -12,13 +12,13 @@ import logging
 import uuid
 import time
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
+from app.config import METRICS_PATH
 from app.demo import DEMO_HTML
 from app.models import load_models
 from app.pricing import apply_pricing_rules
@@ -127,5 +127,5 @@ def list_routes():
 @app.get("/metrics")
 def metrics():
     """Held-out evaluation metrics written by train.py."""
-    path = Path(__file__).resolve().parent.parent / "metrics.json"
+    path = METRICS_PATH
     return json.loads(path.read_text()) if path.exists() else {}
