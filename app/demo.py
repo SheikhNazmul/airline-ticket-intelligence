@@ -104,7 +104,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
     <div class="metric"><b>0.693</b><span>No-show ROC-AUC</span></div>
   </section>
 
-  <nav class="tabs">
+  <nav class="tabs" role="tablist" aria-label="Prediction tools">
     <button id="tab-demand" class="active" onclick="show('demand')">Demand Forecast</button>
     <button id="tab-price" onclick="show('price')">Dynamic Pricing</button>
     <button id="tab-noshow" onclick="show('noshow')">No-Show Prediction</button>
@@ -121,7 +121,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
       <div class="check"><input type="checkbox" id="d-promo"><span>Promo running</span></div>
     </div>
     <button class="run" id="d-btn" onclick="runDemand()">Predict</button>
-    <div class="result" id="d-out"></div>
+    <div class="result" id="d-out" aria-live="polite"></div>
   </section>
 
   <section class="card" id="card-price">
@@ -135,7 +135,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
       <div class="check"><input type="checkbox" id="p-promo"><span>Promo running</span></div>
     </div>
     <button class="run" id="p-btn" onclick="runPrice()">Predict</button>
-    <div class="result" id="p-out"></div>
+    <div class="result" id="p-out" aria-live="polite"></div>
   </section>
 
   <section class="card" id="card-noshow">
@@ -156,7 +156,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
       <div><label>Fare paid vs base fare (×)</label><input type="number" id="n-ratio" value="1.0" step="0.05" min="0.3" max="3"></div>
     </div>
     <button class="run" id="n-btn" onclick="runNoShow()">Predict</button>
-    <div class="result" id="n-out"></div>
+    <div class="result" id="n-out" aria-live="polite"></div>
   </section>
 </div>
 
