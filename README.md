@@ -138,6 +138,13 @@ classifier evaluated on a stratified split. Feature lists live in
 - Pricing rules are transparent heuristics on top of the fare model,
   not a joint revenue optimiser.
 
+## Deployment
+
+The service runs on Render (free tier, Docker):
+https://airline-ticket-intelligence.onrender.com — the image trains the
+models at build time, so no artifacts are committed. Free instances
+sleep when idle; the first request after a pause can take ~50 seconds.
+
 ## Roadmap
 
 - **Real data integration:** replace the generator with ERP/reservation
