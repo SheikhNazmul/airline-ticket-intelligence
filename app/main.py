@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import uuid
 import time
 from datetime import date
 from pathlib import Path
@@ -49,6 +50,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"],
 async def log_requests(request: Request, call_next):
     start = time.perf_counter()
     response = await call_next(request)
+    response.headers["X-Request-ID"] = uuid.uuid4().hex[:12]
     logger.info("%s %s -> %s (%.0f ms)", request.method, request.url.path,
                 response.status_code, (time.perf_counter() - start) * 1000)
     return response
