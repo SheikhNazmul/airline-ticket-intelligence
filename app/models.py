@@ -5,12 +5,12 @@ import joblib
 
 from app.config import MODELS_DIR as MODELS
 _FILES = {"demand": "demand_model.joblib", "price": "price_model.joblib",
-          "noshow": "noshow_model.joblib"}
+          "noshow": "noshow_model.joblib", "delay": "delay_model.joblib"}
 _cache: dict = {}
 
 
 def load_models() -> dict:
-    """Load (and cache) the three model pipelines."""
+    """Load (and cache) the four model pipelines."""
     if not _cache:
         if not all((MODELS / f).exists() for f in _FILES.values()):
             from train import train_all

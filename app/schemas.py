@@ -67,6 +67,28 @@ class NoShowResponse(BaseModel):
     risk_band: Literal["low", "medium", "high"]
     recommendation: str
 
+class DelayRequest(BaseModel):
+    """Inputs for flight delay prediction."""
+    route: Route
+    departure_date: date
+    departure_hour: int = Field(9, ge=0, le=23,
+                                description="Scheduled departure hour (0-23)")
+    weather: Literal["clear", "rain", "fog", "storm"] = "clear"
+    turnaround_minutes: float = Field(
+        60, ge=20, le=240,
+        description="Ground time available to turn the aircraft around")
+
+
+class DelayResponse(BaseModel):
+    """Delay probability, risk band, recommendation and plain reasons."""
+    route: str
+    departure_date: date
+    delay_probability: float
+    risk_band: Literal["low", "medium", "high"]
+    recommendation: str
+    reasons: list[str]
+
+
 class RouteInfo(BaseModel):
     """Static route metadata served by GET /routes."""
     route: str

@@ -1,7 +1,7 @@
 """Airline Ticket Intelligence API.
 
 Endpoints: GET /health, POST /predict/demand, POST /predict/price,
-POST /predict/no-show, and a small demo page at GET /.
+POST /predict/no-show, POST /predict/delay, and a demo page at GET /.
 Models are loaded from models/; if artifacts are missing they are trained
 on startup (run `python train.py` to pre-train).
 """
@@ -22,9 +22,10 @@ from app.config import METRICS_PATH
 from app.demo import DEMO_HTML
 from app.models import load_models
 from app.pricing import apply_pricing_rules
-from app.risk import risk_band
-from app.schemas import (DemandRequest, DemandResponse, NoShowRequest,
-                         NoShowResponse, PriceRequest, PriceResponse, RouteInfo)
+from app.risk import delay_reasons, delay_risk_band, risk_band
+from app.schemas import (DelayRequest, DelayResponse, DemandRequest,
+                         DemandResponse, NoShowRequest, NoShowResponse,
+                         PriceRequest, PriceResponse, RouteInfo)
 from src.data_gen import ROUTES, is_international
 from src.features import date_features as _date_features
 
@@ -36,9 +37,10 @@ logger = logging.getLogger("airline_api")
 
 
 app = FastAPI(title="Airline Ticket Intelligence",
-              description="Demand forecasting, dynamic pricing and no-show "
-                          "prediction for airline ticketing (synthetic-data demo).",
-              version="1.1.0")
+              description="Demand forecasting, dynamic pricing, no-show and "
+                          "flight delay prediction for airline ticketing "
+                          "(synthetic-data demo).",
+              version="1.2.0")
 
 
 
@@ -111,6 +113,26 @@ def predict_no_show(req: NoShowRequest):
     return NoShowResponse(no_show_probability=round(p, 3), risk_band=band,
                           recommendation=rec)
 
+
+
+@app.post("/predict/delay", response_model=DelayResponse)
+def predict_delay(req: DelayRequest):
+    feats = _date_features(req.departure_date)
+    row = {"route": req.route, "month": feats["month"],
+           "day_of_week": feats["day_of_week"],
+           "is_weekend": feats["is_weekend"],
+           "is_holiday": feats["is_holiday"],
+           "departure_hour": req.departure_hour, "weather": req.weather,
+           "turnaround_minutes": req.turnaround_minutes,
+           "is_international": int(is_international(req.route))}
+    p = float(load_models()["delay"].predict_proba(pd.DataFrame([row]))[0, 1])
+    band, rec = delay_risk_band(p)
+    reasons = delay_reasons(feats["month"], req.departure_hour, req.weather,
+                            req.turnaround_minutes, bool(feats["is_holiday"]),
+                            bool(feats["is_weekend"]))
+    return DelayResponse(route=req.route, departure_date=req.departure_date,
+                         delay_probability=round(p, 3), risk_band=band,
+                         recommendation=rec, reasons=reasons)
 
 
 @app.get("/", response_class=HTMLResponse)

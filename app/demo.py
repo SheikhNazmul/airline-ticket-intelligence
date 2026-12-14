@@ -85,6 +85,7 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
     <a onclick="show('demand')">Demand</a>
     <a onclick="show('price')">Pricing</a>
     <a onclick="show('noshow')">No-Show</a>
+    <a onclick="show('delay')">Delay</a>
     <a href="/docs">API Docs</a>
   </nav>
   <a class="btn-github" href="https://github.com/SheikhNazmul/airline-ticket-intelligence">GitHub</a>
@@ -93,8 +94,8 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
 <div class="container">
   <section class="hero">
     <h1>Airline Ticket Intelligence</h1>
-    <p>Demand forecasting, dynamic pricing and no-show prediction for airline
-    ticketing, served as a FastAPI service.</p>
+    <p>Demand forecasting, dynamic pricing, no-show and flight delay
+    prediction for airline ticketing, served as a FastAPI service.</p>
     <p class="honesty">Synthetic / model data demo — real airline data is not public.</p>
   </section>
 
@@ -102,12 +103,14 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
     <div class="metric"><b>6.79</b><span>Demand MAE (passengers)</span></div>
     <div class="metric"><b>BDT 855</b><span>Pricing MAE</span></div>
     <div class="metric"><b>0.693</b><span>No-show ROC-AUC</span></div>
+    <div class="metric"><b>0.699</b><span>Delay ROC-AUC</span></div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Prediction tools">
     <button id="tab-demand" class="active" onclick="show('demand')">Demand Forecast</button>
     <button id="tab-price" onclick="show('price')">Dynamic Pricing</button>
     <button id="tab-noshow" onclick="show('noshow')">No-Show Prediction</button>
+    <button id="tab-delay" onclick="show('delay')">Flight Delay</button>
   </nav>
 
   <section class="card active" id="card-demand">
@@ -158,6 +161,22 @@ footer{border-top:1px solid #D8E2E9;background:#fff}
     <button class="run" id="n-btn" onclick="runNoShow()">Predict</button>
     <div class="result" id="n-out" aria-live="polite"></div>
   </section>
+
+  <section class="card" id="card-delay">
+    <h2>Flight Delay</h2>
+    <p class="sub">How likely is this flight to depart more than 30 minutes late?</p>
+    <div class="grid">
+      <div><label>Route</label><select id="f-route"></select></div>
+      <div><label>Departure date</label><input type="date" id="f-date"></div>
+      <div><label>Departure hour (0–23)</label><input type="number" id="f-hour" value="9" min="0" max="23"></div>
+      <div><label>Weather</label><select id="f-weather">
+        <option value="clear">Clear</option><option value="rain">Rain</option>
+        <option value="fog">Fog</option><option value="storm">Storm</option></select></div>
+      <div><label>Turnaround time (minutes)</label><input type="number" id="f-turn" value="60" min="20" max="240"></div>
+    </div>
+    <button class="run" id="f-btn" onclick="runDelay()">Predict</button>
+    <div class="result" id="f-out" aria-live="polite"></div>
+  </section>
 </div>
 
 <footer><div class="footer-inner">
@@ -173,15 +192,15 @@ const NAMES = {"DAC-CGP":"Dhaka → Chattogram","DAC-CXB":"Dhaka → Cox's Bazar
   "DAC-ZYL":"Dhaka → Sylhet","DAC-JSR":"Dhaka → Jashore","DAC-BZL":"Dhaka → Barishal",
   "DAC-RJH":"Dhaka → Rajshahi","DAC-CCU":"Dhaka → Kolkata","DAC-KTM":"Dhaka → Kathmandu",
   "DAC-BKK":"Dhaka → Bangkok","DAC-KUL":"Dhaka → Kuala Lumpur"};
-for (const id of ["d-route","p-route","n-route"]) {
+for (const id of ["d-route","p-route","n-route","f-route"]) {
   const sel = document.getElementById(id);
   for (const r of ROUTES) sel.add(new Option(r + " · " + NAMES[r], r));
 }
 const in14 = new Date(Date.now() + 14*864e5).toISOString().slice(0,10);
-for (const id of ["d-date","p-date","n-date"]) document.getElementById(id).value = in14;
+for (const id of ["d-date","p-date","n-date","f-date"]) document.getElementById(id).value = in14;
 
 function show(name) {
-  for (const n of ["demand","price","noshow"]) {
+  for (const n of ["demand","price","noshow","delay"]) {
     document.getElementById("card-"+n).classList.toggle("active", n === name);
     document.getElementById("tab-"+n).classList.toggle("active", n === name);
   }
@@ -243,6 +262,21 @@ function runNoShow() {
     return `<div class="big">${pct}% <small>no-show probability</small></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <span class="risk">${band} risk.</span> <span class="note">${n.recommendation}</span>`;
+  });
+}
+function runDelay() {
+  run("f-btn","f-out","Predict", async () => {
+    const f = await post("/predict/delay", {
+      route: $("f-route").value, departure_date: $("f-date").value,
+      departure_hour: +$("f-hour").value, weather: $("f-weather").value,
+      turnaround_minutes: +$("f-turn").value});
+    const pct = (f.delay_probability * 100).toFixed(1);
+    const band = f.risk_band.charAt(0).toUpperCase() + f.risk_band.slice(1);
+    const reasons = "<ul class='adj'>" +
+      f.reasons.map(r => "<li>" + r + "</li>").join("") + "</ul>";
+    return `<div class="big">${pct}% <small>delay probability (&gt;30 min)</small></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <span class="risk">${band} risk.</span> <span class="note">${f.recommendation}</span>${reasons}`;
   });
 }
 </script>
