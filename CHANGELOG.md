@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-14
+- Flight delay prediction as the fourth model: POST /predict/delay with
+  probability, risk band, recommendation and plain-English reasons
+  (monsoon rain, winter morning fog, evening congestion, turnaround)
+- Flight Delay tab on the demo page; delay ROC-AUC in the metrics strip
+
 ## 1.1.0 — 2026-12-13
 - GET /routes and GET /metrics endpoints
 - Request logging, X-Request-ID, CORS

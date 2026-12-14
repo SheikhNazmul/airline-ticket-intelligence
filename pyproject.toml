@@ -1,7 +1,7 @@
 [project]
 name = "airline-ticket-intelligence"
-version = "1.1.0"
-description = "Demand forecasting, dynamic pricing and no-show prediction API"
+version = "1.2.0"
+description = "Demand, pricing, no-show and flight delay prediction API"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
