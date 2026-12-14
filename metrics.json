@@ -17,9 +17,16 @@
     "base_rate_test": 0.133,
     "test_rows": 12000
   },
+  "delay": {
+    "roc_auc": 0.699,
+    "accuracy": 0.8,
+    "base_rate_test": 0.208,
+    "test_rows": 8000
+  },
   "data": {
     "demand_rows": 25208,
     "booking_rows": 60000,
+    "flight_rows": 40000,
     "note": "Synthetic/model data (seeded); real airline data is not public."
   }
 }
