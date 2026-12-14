@@ -3,8 +3,10 @@
 Real airline booking data is not public, so this project generates realistic
 synthetic data with a seeded RNG: Bangladesh domestic + regional routes,
 weekly seasonality, holiday peaks (Eid, Pohela Boishakh, Victory Day, etc.),
-lead-time effects and fare-class behaviour. The relationships are designed to
-mirror how airline demand, pricing and no-show behaviour actually work, so the
+lead-time effects, fare-class behaviour and flight-delay patterns (monsoon
+rain, winter morning fog, evening congestion). The relationships are designed
+to mirror how airline demand, pricing, no-show and delay behaviour actually
+work, so the
 models trained on it demonstrate the full ML pipeline honestly.
 """
 from __future__ import annotations
@@ -137,12 +139,93 @@ def generate_booking_frame(seed: int = 7, n: int = 60000) -> pd.DataFrame:
     })
 
 
+WEATHER = ["clear", "rain", "fog", "storm"]
+
+# Small per-route delay propensity (weather exposure, small airfields,
+# tourist-season pressure); international hubs run slightly tighter.
+_ROUTE_DELAY_EFFECT = {
+    "DAC-CGP": 0.05, "DAC-CXB": 0.25, "DAC-ZYL": 0.10, "DAC-JSR": 0.15,
+    "DAC-BZL": 0.20, "DAC-RJH": 0.15, "DAC-CCU": 0.05, "DAC-KTM": 0.10,
+    "DAC-BKK": -0.10, "DAC-KUL": -0.10,
+}
+
+
+def generate_delay_frame(seed: int = 53, n: int = 40000) -> pd.DataFrame:
+    """Flight-level departures with a delay label (delayed = >30 minutes).
+
+    Synthetic structure mirrors Bangladesh operations: monsoon (Jun-Aug)
+    rain/storm disruption, winter (Dec-Jan) morning fog at Dhaka, delays
+    accumulating into the evening, holiday/weekend pressure, and short
+    aircraft turnaround times leaving no buffer to recover.
+    """
+    rng = np.random.default_rng(seed)
+    routes = list(ROUTES)
+    route = rng.choice(routes, size=n,
+                       p=np.array([4, 3, 3, 2, 2, 2, 2, 1, 2, 2]) / 23)
+    days = pd.date_range("2024-01-01", "2026-12-31", freq="D")
+    date = days[rng.integers(0, len(days), size=n)]
+    month = date.month.to_numpy()
+    dow = date.day_of_week.to_numpy()
+    holiday_mult = _holiday_multiplier(date)
+    is_holiday = (holiday_mult > 1.0).astype(int)
+    is_weekend = (dow >= 4).astype(int)  # Fri/Sat weekend in Bangladesh
+    is_international = np.array([r not in DOMESTIC_ROUTES
+                                 for r in route]).astype(int)
+    # Departures cluster in the morning and evening banks.
+    hour = rng.choice(np.arange(6, 24), size=n, p=np.array(
+        [3, 6, 7, 6, 4, 3, 3, 3, 4, 4, 5, 6, 7, 7, 6, 5, 4, 3]) / 86)
+    turnaround = np.clip(rng.normal(65, 25, size=n)
+                         + 30 * is_international, 25, 180).round(0)
+
+    # Weather depends on season (and, for fog, on the morning hours).
+    monsoon = np.isin(month, [6, 7, 8])
+    winter = np.isin(month, [12, 1])
+    weather = np.empty(n, dtype=object)
+    for mask, probs in [
+            (monsoon, [0.45, 0.35, 0.02, 0.18]),
+            (winter & (hour < 10), [0.52, 0.08, 0.36, 0.04]),
+            (winter, [0.72, 0.10, 0.12, 0.06]),
+            (~monsoon & ~winter, [0.70, 0.18, 0.05, 0.07])]:
+        weather[mask] = rng.choice(WEATHER, size=int(mask.sum()), p=probs)
+
+    # Logistic delay propensity; the Bernoulli draw keeps it realistically
+    # noisy, so the model cannot separate the classes perfectly.
+    logit = (-2.25
+             + 0.90 * (weather == "rain")
+             + 1.10 * (weather == "fog")
+             + 1.70 * (weather == "storm")
+             + 0.35 * monsoon
+             + 0.65 * (winter & (hour < 10))          # Dhaka winter fog bank
+             + 0.055 * np.maximum(0, hour - 12)       # evening congestion
+             + 0.45 * is_holiday
+             + 0.20 * is_weekend
+             - 0.012 * (turnaround - 60)              # tight turnaround
+             - 0.10 * is_international
+             + np.array([_ROUTE_DELAY_EFFECT[r] for r in route]))
+    p = 1 / (1 + np.exp(-logit))
+    delayed = (rng.random(n) < p).astype(int)
+    delay_minutes = np.where(
+        delayed == 1,
+        np.clip(31 + rng.exponential(38, size=n), 31, 360),
+        np.clip(rng.normal(8, 10, size=n), 0, 30)).round(0)
+    return pd.DataFrame({
+        "route": route, "date": date, "month": month, "day_of_week": dow,
+        "is_weekend": is_weekend, "is_holiday": is_holiday,
+        "departure_hour": hour, "weather": weather,
+        "turnaround_minutes": turnaround,
+        "is_international": is_international,
+        "delay_minutes": delay_minutes, "delayed": delayed,
+    })
+
+
 if __name__ == "__main__":
     d = generate_demand_frame()
     b = generate_booking_frame()
+    f = generate_delay_frame()
     print(f"demand rows={len(d)}  mean booked={d.passengers_booked.mean():.1f}  "
           f"mean load={d.load_factor.mean():.2f}")
     print(f"booking rows={len(b)}  no-show rate={b.no_show.mean():.3f}")
+    print(f"flight rows={len(f)}  delayed (>30 min) rate={f.delayed.mean():.3f}")
 
 
 def is_international(route: str) -> bool:
